@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amarjeet Games</title>
+<style>
+body {
+  background: #10152b;
+  color: white;
+  text-align: center;
+  font-family: Arial;
+}
+h1 {color: #00eaff;}
+.game {
+  background: #252e50;
+  padding: 20px;
+  margin: 15px;
+  border-radius: 15px;
+}
+button {
+  background: #00c8ff;
+  border: 0;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 17px;
+  margin: 5px;
+}
+</style>
+</head>
+<body>
+
+<h1>🎮 AMARJEET GAMES</h1>
+<h3>Welcome to My Gaming Website</h3>
+
+<div class="game">
+<h2>❌ Tic Tac Toe</h2>
+<p>Play Tic Tac Toe Game</p>
+<button onclick="tic()">Play Now</button>
+</div>
+
+<div class="game">
+<h2>✊ Rock Paper Scissors</h2>
+<button onclick="rps()">Play Now</button>
+</div>
+
+<div class="game">
+<h2>🔢 Number Guessing</h2>
+<button onclick="guess()">Play Now</button>
+</div>
+
+<script>
+function tic(){
+alert("Tic Tac Toe game coming soon!");
+}
+function rps(){
+let a=prompt("Rock, Paper or Scissors?");
+if(!a)return;
+let b=["Rock","Paper","Scissors"][Math.floor(Math.random()*3)];
+alert("Computer: "+b);
+}
+function guess(){
+let n=Math.floor(Math.random()*10)+1;
+let a=prompt("Guess a number between 1 and 10");
+if(a===null)return;
+alert(Number(a)===n?"You Win!":"Correct number was "+n);
+}
+</script>
+</body>
+  </html>
+  
