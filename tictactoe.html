@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Toe - Amarjeet Games</title>
+    <style>
+        body {
+            background-color: #0b0e14;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        h1 {
+            color: #008080;
+            margin-bottom: 15px;
+        }
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .mode-btn {
+            background-color: #151a24;
+            border: 2px solid #006666;
+            color: #ccc;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+        .mode-btn.active {
+            background-color: #006666;
+            color: #ffffff;
+            font-weight: bold;
+        }
+        #status {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: #ccc;
+            height: 28px;
+        }
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 95px);
+            grid-template-rows: repeat(3, 95px);
+            gap: 10px;
+        }
+        .cell {
+            background-color: #151a24;
+            border: 2px solid #006666;
+            border-radius: 10px;
+            font-size: 2.5rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s;
+            user-select: none;
+        }
+        .cell:hover {
+            background-color: #1f2736;
+        }
+        .cell.x { color: #ff4d4d; }
+        .cell.o { color: #00cccc; }
+        .buttons {
+            margin-top: 25px;
+            display: flex;
+            gap: 15px;
+        }
+        .action-btn, a {
+            background-color: #006666;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .action-btn:hover, a:hover {
+            background-color: #008080;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Tic Tac Toe</h1>
+
+    <div class="mode-selector">
+        <button class="mode-btn active" id="btn-ai" onclick="setMode('ai')">vs Computer (AI)</button>
+        <button class="mode-btn" id="btn-pvp" onclick="setMode('pvp')">2 Players</button>
+    </div>
+
+    <div id="status">Your Turn (X)</div>
+
+    <div class="board" id="board">
+        <div class="cell" data-index="0"></div>
+        <div class="cell" data-index="1"></div>
+        <div class="cell" data-index="2"></div>
+        <div class="cell" data-index="3"></div>
+        <div class="cell" data-index="4"></div>
+        <div class="cell" data-index="5"></div>
+        <div class="cell" data-index="6"></div>
+        <div class="cell" data-index="7"></div>
+        <div class="cell" data-index="8"></div>
+    </div>
+
+    <div class="buttons">
+        <button class="action-btn" onclick="resetGame()">Restart Game</button>
+        <a href="index.html">Back to Home</a>
+    </div>
+
+    <script>
+        const cells = document.querySelectorAll('.cell');
+        const statusText = document.getElementById('status');
+        let currentPlayer = 'X';
+        let gameState = ["", "", "", "", "", "", "", "", ""];
+        let gameActive = true;
+        let gameMode = 'ai'; // Default mode: vs Computer
+
+        const winConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8],
+            [0, 3, 6], [1, 4, 7], [2, 5, 8],
+            [0, 4, 8], [2, 4, 6]
+        ];
+
+        cells.forEach(cell => cell.addEventListener('click', handleCellClick));
+
+        function setMode(mode) {
+            gameMode = mode;
+            document.getElementById('btn-ai').classList.toggle('active', mode === 'ai');
+            document.getElementById('btn-pvp').classList.toggle('active', mode === 'pvp');
+            resetGame();
+        }
+
+        function handleCellClick(e) {
+            const index = e.target.getAttribute('data-index');
+
+            if (gameState[index] !== "" || !gameActive) return;
+            if (gameMode === 'ai' && currentPlayer === 'O') return; // Prevent clicking during AI turn
+
+            makeMove(index, currentPlayer);
+
+            if (gameActive && gameMode === 'ai' && currentPlayer === 'O') {
+                statusText.textContent = "Computer is thinking...";
+                setTimeout(computerMove, 400); // Slight delay for natural feel
+            }
+        }
+
+        function makeMove(index, player) {
+            gameState[index] = player;
+            cells[index].textContent = player;
+            cells[index].classList.add(player.toLowerCase());
+            checkWinner();
+        }
+
+        function computerMove() {
+            if (!gameActive) return;
+
+            let moveIndex = findBestMove();
+            makeMove(moveIndex, 'O');
+        }
+
+        function findBestMove() {
+            // 1. Check if AI ('O') can win in the next move
+            for (let condition of winConditions) {
+                const [a, b, c] = condition;
+                if (gameState[a] === 'O' && gameState[b] === 'O' && gameState[c] === '') return c;
+                if (gameState[a] === 'O' && gameState[c] === 'O' && gameState[b] === '') return b;
+                if (gameState[b] === 'O' && gameState[c] === 'O' && gameState[a] === '') return a;
+            }
+
+            // 2. Check if Player ('X') is about to win and block them
+            for (let condition of winConditions) {
+                const [a, b, c] = condition;
+                if (gameState[a] === 'X' && gameState[b] === 'X' && gameState[c] === '') return c;
+                if (gameState[a] === 'X' && gameState[c] === 'X' && gameState[b] === '') return b;
+                if (gameState[b] === 'X' && gameState[c] === 'X' && gameState[a] === '') return a;
+            }
+
+            // 3. Take the center if available
+            if (gameState[4] === '') return 4;
+
+            // 4. Otherwise pick a random empty cell
+            let emptyCells = [];
+            gameState.forEach((val, idx) => {
+                if (val === '') emptyCells.push(idx);
+            });
+            return emptyCells[Math.floor(Math.random() * emptyCells.length)];
+        }
+
+        function checkWinner() {
+            let roundWon = false;
+            for (let condition of winConditions) {
+                const [a, b, c] = condition;
+                if (gameState[a] && gameState[a] === gameState[b] && gameState[a] === gameState[c]) {
+                    roundWon = true;
+                    break;
+                }
+            }
+
+            if (roundWon) {
+                if (gameMode === 'ai') {
+                    statusText.textContent = currentPlayer === 'X' ? "You Win! 🎉" : "Computer Wins! 🤖";
+                } else {
+                    statusText.textContent = `Player ${currentPlayer} Wins! 🎉`;
+                }
+                gameActive = false;
+                return;
+            }
+
+            if (!gameState.includes("")) {
+                statusText.textContent = "It's a Draw! 🤝";
+                gameActive = false;
+                return;
+            }
+
+            currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+            if (gameMode === 'ai') {
+                statusText.textContent = currentPlayer === 'X' ? "Your Turn (X)" : "Computer's Turn (O)";
+            } else {
+                statusText.textContent = `Player ${currentPlayer}'s Turn`;
+            }
+        }
+
+        function resetGame() {
+            currentPlayer = 'X';
+            gameState = ["", "", "", "", "", "", "", "", ""];
+            gameActive = true;
+            statusText.textContent = gameMode === 'ai' ? "Your Turn (X)" : "Player X's Turn";
+            cells.forEach(cell => {
+                cell.textContent = "";
+                cell.classList.remove('x', 'o');
+            });
+        }
+    </script>
+</body>
+  </html>
+  
